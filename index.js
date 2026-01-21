@@ -1,19 +1,22 @@
-import { env, exit } from 'node:process';
-import JiraClient from 'jira-client';
+import process, { env } from 'node:process';
+import { disconnect } from './db/knex-database-connection.js';
 import { extractData } from './extract-data.js';
+import { createJiraApi } from './jira-api.js';
 import { saveData } from './save-data.js';
 
 async function main() {
-  const jira = new JiraClient({
-    protocol: 'https',
+  const jira = createJiraApi({
     host: env.JIRA_HOST,
     username: env.JIRA_USERNAME,
     password: env.JIRA_PASSWORD,
-    apiVersion: '2',
-    strictSSL: true,
   });
   const data = await extractData({ jira });
   await saveData({ data });
 }
 
-main().then(() => exit(0));
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(disconnect);

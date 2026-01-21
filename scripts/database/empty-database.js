@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { disconnect, emptyAllTables } from '../../db/knex-database-connection.js';
 
 async function main() {
